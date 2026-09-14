@@ -6,10 +6,12 @@ local function lspattachconfig()
     group = group,
     desc = "LSP actions",
     callback = function(event)
+      --[[
       local client = event.data and vim.lsp.get_client_by_id(event.data.client_id) or nil
       if client then
         vim.notify(("LSP attached: %s"):format(client.name), vim.log.levels.INFO)
       end
+      --]]
 
       local opts = { buffer = event.buf }
       local has_telescope, telescope_builtin = pcall(require, "telescope.builtin")
@@ -105,10 +107,7 @@ return {
           enabled = true,
           cmd = { "vtsls", "--stdio" },
         },
-        kotlin_lsp    = {                     -- Kotlin
-          enabled = true,
-          cmd = { "kotlin-lsp", "--stdio" },
-        },
+        kotlin_lsp    = { enabled = true },   -- Kotlin
         simkit_ide_lsp = {                    -- SimKit DSL scripts
           enabled = true,
           cmd = { "simkit", "lsp" },

@@ -1,9 +1,9 @@
 # Neovim configuration
 
 This configuration uses **Neovim 0.12.5**, adopted on 2026-09-10.
-Run `nv12` to open it. The repository is a normal checkout of `master` at
-`~/.config/nv12`, with its own `.git` directory. Future work can use ordinary
-branches in this checkout; language-server changes are the next separate task.
+Run `nv` to open the current configuration at `~/.config/nv12`, a normal checkout
+of `master`. The Mason setup was adopted on 2026-09-14; the separate `nv-ls`
+launcher and trial worktree have been retired.
 
 The restored Neovim 0.11 configuration is preserved at tag
 `neovim-0.11-baseline` (checkpoint `24b535c`). The old directory `~/.config/nv10`
@@ -11,22 +11,58 @@ is retained as an inactive local copy on `legacy/neovim-0.11`. The `nv11` launch
 has been retired. `NVIM_APPNAME=nv12` selects the current configuration and its
 own plugin, parser, cache, and state directories.
 
-`bin/nv12` sets `NVIM_APPNAME=nv12` and launches
-`~/.local/opt/nvim-0.12.5/bin/nvim`; `~/.local/bin/nv12` links to that script.
+`bin/nv` sets `NVIM_APPNAME=nv12` and launches
+`~/.local/opt/nvim-0.12.5/bin/nvim`; `~/.local/bin/nv` links to that script.
 The script is tracked in Git; the downloaded Neovim executable and runtime are
-installed separately. The shell defaults `NVIM_APPNAME`, `EDITOR`, and `GIT_EDITOR`
-select `nv12`. Open a new terminal after changing those defaults.
+installed separately. The shell defaults `EDITOR` and `GIT_EDITOR` select `nv`.
+`NVIM_APPNAME` is set only by the launcher, so it needs no global shell export.
+Open a new terminal after changing those defaults. The command name can remain
+`nv` when updating the executable path in the launcher for future Neovim versions.
 The binary and runtime came from the official Linux x86-64 archive, verified
 against GitHub's published SHA-256. This installation does not need FUSE.
 It is a manual installation: future Neovim updates require a new archive and
 an updated launcher path.
 
+## Language servers
+
+`lua/plugins/mason.lua` installs the 13 existing standard language servers:
+`clangd`, `neocmake`, `gopls`, `lua_ls`, `jsonls`, `yamlls`, `pylsp`, `marksman`,
+`terraformls`, `rust_analyzer`, `vtsls`, `kotlin_lsp`, and `jdtls`.
+These are Neovim configuration names; Mason translates them to package names.
+`automatic_enable = false` keeps startup and settings in `lua/plugins/lsp.lua`
+and Java's `after/ftplugin/java.lua` using nvim-jdtls. The custom SimKit server
+continues to use the separately installed `simkit lsp` command.
+
+Kotlin now inherits nvim-lspconfig's `intellij-server --stdio` command, matching
+the current Mason package for the same official JetBrains Kotlin LSP project.
+Node/npm, Go, Python with venv/pip, Java 21 or newer, and Rust with `rust-src`
+are installed as runtime and development prerequisites.
+
+Mason installs servers under `~/.local/share/nv12/mason`.
+Use `:Mason`, `:checkhealth mason`, and `:LspInfo` to inspect them.
+`lazy-lock.json` pins plugin revisions, including Mason; it does not pin installed
+language-server versions. No custom server version pins are configured.
+The installation list installs missing servers; existing servers are updated
+deliberately through Mason. `:MasonUpdate` refreshes the package catalogue.
+
+Java starts when a Java buffer opens. Its workspace cache currently uses the
+project directory's basename, so equally named Java worktrees can share a cache;
+revisit this before using Java across those worktrees. SimKit is installed and
+updated separately. A server attaching does not mean its project import or
+indexing has finished.
+
+Isolated smoke checks passed for all 13 managed servers and SimKit: each attached
+and answered a document-symbol request. Java returned its test class through a
+single nvim-jdtls client; all three SimKit filetypes attached successfully.
+Kotlin was also used interactively in a large Gradle project before adoption.
+The isolated checks do not cover every project's imports, indexing, or completion.
+
 ## Dependencies
 
 - Git, a C compiler and Make, curl, unzip, tar, ripgrep, and fd (`fdfind` on Ubuntu).
-- Tree-sitter CLI 0.26.1 or newer. This trial uses the official 0.27.0 binary at
+- Tree-sitter CLI 0.26.1 or newer. This setup uses the official 0.27.0 binary at
   `~/.local/opt/tree-sitter-0.27.0/bin/tree-sitter`, linked from `~/.local/bin`.
-  It is also a manual installation; no Node/npm dependency was added.
+  It is also a manual installation and does not require Node/npm.
 - On Wayland, `wl-clipboard` provides the system clipboard. Ordinary yanks use
   it through the existing `clipboard=unnamed,unnamedplus` setting.
 - The local plugin `~/projects/landmark.nvim` must be present.
@@ -36,8 +72,8 @@ an updated launcher path.
   reopen any file opened before its parser was ready.
   `:TSUpdate` updates installed parsers to match the plugin; `:TSLog` shows errors.
   Telescope's native fzf extension and Markdown preview also have build hooks.
-- Language servers and their runtimes are installed separately. The server list
-  is in `lua/plugins/lsp.lua`; Java uses `after/ftplugin/java.lua` and `jdtls`.
+- Mason manages language-server installations as described above;
+  runtimes and SimKit are installed separately.
 
 Keep the terminal's own `TERM` value. `nv11.backup` is the historical wrapper,
 preserved as a reference; it is not the current launcher.
@@ -61,7 +97,6 @@ preserved as a reference; it is not the current launcher.
   API. It is updated to 0.2.2, using `version = '*'` to follow stable releases
   instead of the old fixed tag. The exact revision remains in `lazy-lock.json`.
   Other plugin revisions are preserved.
-- Language-server installation changes are deferred to a separate branch.
 
 Headless checks covered all parser queries, filetype detection, highlighting,
 Markdown Lua injections, indentation, large-file behavior, and plugin startup.
