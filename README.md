@@ -39,7 +39,9 @@ Node/npm, Go, Python with venv/pip, Java 21 or newer, and Rust with `rust-src`
 are installed as runtime and development prerequisites.
 
 Mason installs servers under `~/.local/share/nv12/mason`.
-Use `:Mason`, `:checkhealth mason`, and `:LspInfo` to inspect them.
+Use `:Mason`, `:checkhealth mason`, and `:checkhealth vim.lsp` to inspect them.
+To list clients attached to the current buffer, run
+`:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))`.
 `lazy-lock.json` pins plugin revisions, including Mason; it does not pin installed
 language-server versions. No custom server version pins are configured.
 The installation list installs missing servers; existing servers are updated
@@ -108,4 +110,7 @@ Sources: [Neovim 0.12.5](https://github.com/neovim/neovim/releases/tag/v0.12.5),
 [Tree-sitter setup](https://github.com/nvim-treesitter/nvim-treesitter/tree/main),
 [Telescope 0.2.2](https://github.com/nvim-telescope/telescope.nvim/releases/tag/v0.2.2).
 
-The workstation-wide `RECOVERY.md` journal is kept locally and excluded from Git.
+The workstation-wide recovery journal lives in Plutonic at
+`~/projects/plutonic/computer-science/development-environment/bernard-recovery.md`.
+The local, Git-ignored `RECOVERY.md` is a symlink to that journal; portable
+Neovim setup instructions remain in this README.
