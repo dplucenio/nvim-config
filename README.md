@@ -23,6 +23,40 @@ against GitHub's published SHA-256. This installation does not need FUSE.
 It is a manual installation: future Neovim updates require a new archive and
 an updated launcher path.
 
+## Plugin updates and recovery
+
+In `:Lazy`, press `U` to update the installed plugins. Review changes to
+`lazy-lock.json` and keep it in Git. It records revisions for `:Lazy restore`
+while allowing future updates. The separate plugin option `pin = true` skips
+updates.
+
+The tablet's local Termux configuration skips Mason, its LSP adapter,
+nvim-jdtls and Markdown preview. Keep their entries for desktop restores.
+Using `cond` on `mason-lspconfig.nvim` lets Lazy retain the nested `mason.nvim`
+entry on Termux. Restart `nv` after changing the configuration or recovering
+the lockfile so the next update uses the new settings and revisions.
+
+If an update fails at `lazy/manage/lock.lua:28`, check the plugin checkouts
+under `~/.local/share/nv12/lazy/`. A detached HEAD is normal. In that case
+Lazy needs a branch name from the plugin spec or Git's `origin/HEAD`. A
+checkout missing both can break updates on any platform. Let Lazy clone
+plugins on a new machine.
+
+In the affected plugin directory, check `git config --get-all remote.origin.fetch`
+and `git symbolic-ref refs/remotes/origin/HEAD`. If both are missing, find
+the default branch with `git ls-remote --symref origin HEAD`. Substitute that
+branch for `main` below. These commands keep the checked-out commit.
+
+```sh
+git remote set-branches --add origin main
+git fetch origin
+git remote set-head origin main
+```
+
+If the failed write emptied `lazy-lock.json`, recover the last valid copy
+from a backup or Git before restarting `nv`. Use `:Lazy restore` to return to
+those revisions or `:Lazy update` to update them.
+
 ## Language servers
 
 `lua/plugins/mason.lua` installs the 13 existing standard language servers:
@@ -42,8 +76,8 @@ Mason installs servers under `~/.local/share/nv12/mason`.
 Use `:Mason`, `:checkhealth mason`, and `:checkhealth vim.lsp` to inspect them.
 To list clients attached to the current buffer, run
 `:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))`.
-`lazy-lock.json` pins plugin revisions, including Mason; it does not pin installed
-language-server versions. No custom server version pins are configured.
+`lazy-lock.json` records plugin revisions, including Mason's. Mason manages
+language-server versions separately. No custom server version pins are configured.
 The installation list installs missing servers; existing servers are updated
 deliberately through Mason. `:MasonUpdate` refreshes the package catalogue.
 
